@@ -22,8 +22,30 @@ pub fn centered_label(id: &str, rect: [f32; 4], label: &str, size: f32, style: &
     Widget::text(id, [x + inset, y, w - inset, h], label, style)
 }
 
-pub fn icon_button(id: &str, rect: [f32; 4], icon: &str, action: &str) -> Widget {
-    Widget::button(id, rect, "", action, "dock.pill").with_icon(icon)
+pub fn icon_button(
+    scene: &mut Scene,
+    parent: &str,
+    id: &str,
+    rect: [f32; 4],
+    icon: &str,
+    action: &str,
+    enabled: bool,
+) {
+    scene.push(
+        Widget::button(id, rect, "", action, "dock.pill")
+            .parent(parent)
+            .enabled(enabled),
+    );
+    let side = (rect[2].min(rect[3]) * 0.5).round();
+    scene.push(
+        Widget::icon(
+            &format!("{id}-glyph"),
+            [(rect[2] - side) * 0.5, (rect[3] - side) * 0.5, side, side],
+            icon,
+            "tile.surface",
+        )
+        .parent(id),
+    );
 }
 
 pub fn pill(
@@ -157,19 +179,18 @@ pub fn volume_slider(
             );
         }
     }
-    scene.push(
-        icon_button(
-            "mute",
-            [0., 0., TRACK, TRACK],
-            if muted == Some(true) {
-                "ukui-xr-audio-muted"
-            } else {
-                "ukui-xr-audio"
-            },
-            "mute-toggle",
-        )
-        .parent("volume-track")
-        .enabled(muted.is_some()),
+    icon_button(
+        scene,
+        "volume-track",
+        "mute",
+        [0., 0., TRACK, TRACK],
+        if muted == Some(true) {
+            "ukui-xr-audio-muted"
+        } else {
+            "ukui-xr-audio"
+        },
+        "mute-toggle",
+        muted.is_some(),
     );
     scene.push(
         Widget::text(
