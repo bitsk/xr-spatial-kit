@@ -3,10 +3,12 @@ export RUSTFLAGS := $(RUSTFLAGS) --remap-path-prefix=$(CURDIR)=/usr/src/xr-spati
 ifneq ($(strip $(CARGO_HOME)),)
 export RUSTFLAGS += --remap-path-prefix=$(CARGO_HOME)=/usr/src/cargo
 endif
+CARGO_TARGET_DIR ?= $(CURDIR)/target
+export CARGO_TARGET_DIR
 %:
 	dh $@ --buildsystem=none
 override_dh_auto_build:
-	CARGO_TARGET_DIR="$(CURDIR)/target" cargo build --offline --locked --release
+	cargo build --offline --locked --release
 override_dh_auto_test:
 	@echo "Control and rendering acceptance is performed against the real Shell."
 override_dh_auto_clean:
