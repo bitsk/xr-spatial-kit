@@ -1,2 +1,3 @@
 styles/ukui.json usr/share/xr/styles/
 art/qingkong/* usr/share/xr/art/qingkong/
+art/controls/*.svg usr/share/icons/hicolor/scalable/apps/

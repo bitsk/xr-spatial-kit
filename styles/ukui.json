@@ -88,6 +88,7 @@
       1,
       0.25
     ],
+    "cell": [0.12, 0.16, 0.24, 0.0],
     "transparent": [
       0,
       0,
@@ -138,6 +139,21 @@
     ]
   },
   "styles": {
+    "panel.glass": "glass",
+    "dock.island": "dock_glass",
+    "tile.surface": "card",
+    "tile.hover": "hover",
+    "tile.active": "pressed",
+    "dock.pill": "card",
+    "dock.pill-hover": "hover",
+    "dock.pill-on": "pressed",
+    "dock.volume-track": "card",
+    "app.cell": "cell",
+    "taskbar.tile-title": "foreground",
+    "taskbar.label": "foreground",
+    "taskbar.number": "foreground",
+    "taskbar.heading": "foreground",
+    "cover.selected": "pressed",
     "dock.background": "dock_glass",
     "dock.application": "card",
     "dock.task": "card",
@@ -182,12 +198,20 @@
     "dock.battery-pill": "app_tray"
   },
   "corner_radii": {
-    "panel": 20,
+    "panel": 28,
+    "tile": 20,
+    "icon-slot": 22,
+    "cover": 18,
+    "pill": 28,
     "button": 12,
     "key": 12,
     "dock": 36
   },
   "typography": {
+    "taskbar.heading": {"size": 24, "weight": 600},
+    "taskbar.tile-title": {"size": 18, "weight": 500},
+    "taskbar.label": {"size": 14, "weight": 400},
+    "taskbar.number": {"size": 15, "weight": 500, "tabular_numbers": true},
     "agent.text": {
       "size": 22,
       "weight": 500,
@@ -221,7 +245,7 @@
     "taskbar.caption": {
       "size": 19,
       "weight": 500,
-      "tabular_numbers": false
+      "tabular_numbers": true
     },
     "taskbar.status": {
       "size": 22,

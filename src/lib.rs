@@ -9,6 +9,7 @@ use std::{collections::BTreeMap, path::Path};
 /// Shared geometry for the information, application and system-status islands.
 /// The Dock and System UI consume this contract without owning each other's state.
 pub mod taskbar;
+pub mod controls;
 
 /// Angular design units: one dmm subtends one millimetre at one metre.
 pub fn dmm_to_m(dmm: f32, distance_m: f32) -> f32 {
@@ -65,7 +66,13 @@ impl Theme {
                 "glass" | "dock_glass" => *colour = mix(base, glass, 0.12, 0.94),
                 "protected_glass" => *colour = mix(base, glass, 0.08, 0.98),
                 "card" | "key" | "agent_panel" | "agent_danger" => *colour = mix(base, glass, 0.15, 1.),
-                "agent_primary" | "pressed" | "hover" => *colour = mix(base, accent, 0.18, 1.),
+                "agent_primary" => *colour = mix(base, accent, 0.18, 1.),
+                "pressed" => {
+                    let tint = if dark { [0.12, 0.20, 0.28] } else { [0.84, 0.91, 0.99] };
+                    *colour = mix(tint, accent, 0.14, 1.);
+                }
+                "hover" => *colour = mix(base, accent, 0.05, 1.),
+                "cell" => *colour = [ink[0], ink[1], ink[2], 0.],
                 "foreground" | "muted" => *colour = ink,
                 "accent" => {
                     // A primary action contrasts with its card as well as its own label.
@@ -374,6 +381,24 @@ impl Scene {
         self.rotation_degrees = rotation_degrees;
         self
     }
+    /// Compare complete scenes at the submission boundary. A full library page
+    /// change must fit in a single atomic scene transaction.
+    pub fn delta(&self, accepted: &BTreeMap<String, Value>) -> (Vec<Value>, BTreeMap<String, Value>) {
+        let mut fresh = BTreeMap::new();
+        let mut ops = Vec::new();
+        for op in self.operations() {
+            let key = op["node_id"].as_str().unwrap_or("root").to_owned();
+            if accepted.get(&key) != Some(&op) {
+                ops.push(op.clone());
+            }
+            fresh.insert(key, op);
+        }
+        for key in accepted.keys().filter(|key| !fresh.contains_key(*key)) {
+            ops.push(json!({"op":"remove_node","node_id":key}));
+        }
+        (ops, fresh)
+    }
+
     pub fn operations(&self) -> Vec<Value> {
         let mut result = vec![json!({"op":"set_root_policy", "policy":self.policy,
             "logical_size":self.logical_size, "size_m":self.size_m, "position_m":self.position_m,
@@ -487,6 +512,65 @@ mod aether_contrast {
     fn luminance([r,g,b,_]: [f32;4]) -> f64 {
         let y = |v| f64::from(v).powf(2.4);
         0.2126729*y(r) + 0.7151522*y(g) + 0.0721750*y(b)
+    }
+
+    #[test]
+    fn official_control_text_keeps_75_lc_over_the_sky_envelope() {
+        use xr_component_ipc::{AetherColorScheme, AetherPreset, AetherTheme};
+        for preset in AetherPreset::ALL {
+            let block = preset.uniform();
+            let scheme = AetherTheme::Official { id: preset }.color_scheme();
+            for dark in [false, true] {
+                if scheme.is_some_and(|s| (s == AetherColorScheme::Dark) != dark) {
+                    continue;
+                }
+                let theme = Theme::from_aether(block.glass, block.accent, dark);
+                let mut minimum = f64::INFINITY;
+                for style in [
+                    "panel.glass",
+                    "dock.island",
+                    "tile.surface",
+                    "tile.hover",
+                    "tile.active",
+                    "cover.selected",
+                    "dock.pill",
+                    "dock.pill-on",
+                    "dock.volume-track",
+                    "dock.pill-hover",
+                    "button.primary",
+                ] {
+                    let ink = theme.colour(if style == "button.primary" {
+                        "on_accent"
+                    } else {
+                        "foreground"
+                    });
+                    let surface = theme.colour(style);
+                    for sky in [0., 1.] {
+                        // Bound sRGB raster blending and linear-light scanout blending.
+                        let encoded = surface.map(|c| c * surface[3] + sky * (1. - surface[3]));
+                        let linear_blend = |c: f32| {
+                            let linear = if c <= 0.04045 {
+                                c / 12.92
+                            } else {
+                                ((c + 0.055) / 1.055).powf(2.4)
+                            };
+                            let y = linear * surface[3] + sky * (1. - surface[3]);
+                            if y <= 0.0031308 {
+                                12.92 * y
+                            } else {
+                                1.055 * y.powf(1. / 2.4) - 0.055
+                            }
+                        };
+                        for background in [encoded, surface.map(linear_blend)] {
+                            let lc = apca(luminance(ink), luminance(background)).abs();
+                            assert!(lc >= 75., "{preset:?} dark={dark} {style}: {lc}");
+                            minimum = minimum.min(lc);
+                        }
+                    }
+                }
+                println!("{preset:?} dark={dark} minimum |Lc|={minimum:.2}");
+            }
+        }
     }
 
     #[test]

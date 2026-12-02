@@ -1,3 +1,9 @@
+xr-spatial-kit (0.2.6+xr2+lumen3) unstable; urgency=medium
+
+  * Add Aether control tokens, caption metrics, vector controls and contrast checks.
+
+ -- bits <bigbits@hackx.cc>  Thu, 03 Dec 2026 02:49:44 +0800
+
 xr-spatial-kit (0.2.6+xr2+lumen2) unstable; urgency=medium
 
   * Preserve primary action contrast and lightweight Dock trays.
