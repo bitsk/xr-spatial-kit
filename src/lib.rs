@@ -47,6 +47,33 @@ impl Default for Theme {
     }
 }
 impl Theme {
+    /// Convert the renderer's linear-light glass and accent into sRGB raster tokens.
+    pub fn from_aether(glass: [f32; 4], accent: [f32; 4], dark: bool) -> Self {
+        let mut theme = Self::default();
+        let encode = |v: f32| if v <= 0.0031308 { 12.92 * v } else { 1.055 * v.powf(1. / 2.4) - 0.055 };
+        let mix = |a: [f32; 3], b: [f32; 4], t: f32, alpha| {
+            let rgb = std::array::from_fn::<_, 3, _>(|i| {
+                let value = a[i] + (encode(b[i]) - a[i]) * t;
+                if dark { value.min(0.27) } else { value.max(0.88) }
+            });
+            [rgb[0], rgb[1], rgb[2], alpha]
+        };
+        let base = if dark { [0.055, 0.075, 0.12] } else { [0.94, 0.96, 0.99] };
+        let ink = if dark { [0.97, 0.98, 1., 1.] } else { [0.08, 0.12, 0.18, 1.] };
+        for (name, colour) in &mut theme.colours {
+            match name.as_str() {
+                "glass" | "dock_glass" => *colour = mix(base, glass, 0.12, 0.94),
+                "protected_glass" => *colour = mix(base, glass, 0.08, 0.98),
+                "card" | "key" | "agent_panel" | "agent_danger" => *colour = mix(base, glass, 0.15, 1.),
+                "agent_primary" | "pressed" | "hover" => *colour = mix(base, accent, 0.18, 1.),
+                "foreground" | "muted" => *colour = ink,
+                "accent" => *colour = mix(base, accent, 0.28, 1.),
+                "app_tray" | "status_tray" => *colour = mix(base, glass, 0.2, 0.90),
+                _ => {}
+            }
+        }
+        theme
+    }
     pub fn load(path: &Path) -> Result<Self> {
         let theme: Self = serde_json::from_slice(&std::fs::read(path)?)?;
         ensure!(
