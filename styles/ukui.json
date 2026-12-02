@@ -10,6 +10,7 @@
   "corner_radius": 20,
   "border_width": 1,
   "colours": {
+    "on_accent": [1.0, 1.0, 1.0, 1.0],
     "protected_glass": [0.91, 0.95, 0.99, 0.97],
     "agent_panel": [0.956, 0.968, 0.985, 1.0],
     "agent_primary": [0.862, 0.925, 0.986, 1.0],

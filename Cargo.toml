@@ -9,3 +9,6 @@ description = "UKUI spatial component models and style tokens"
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[dev-dependencies]
+xr-component-ipc = { version = "=1.0.0", path = "../xr-protocols/component-ipc" }

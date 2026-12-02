@@ -67,8 +67,16 @@ impl Theme {
                 "card" | "key" | "agent_panel" | "agent_danger" => *colour = mix(base, glass, 0.15, 1.),
                 "agent_primary" | "pressed" | "hover" => *colour = mix(base, accent, 0.18, 1.),
                 "foreground" | "muted" => *colour = ink,
-                "accent" => *colour = mix(base, accent, 0.28, 1.),
-                "app_tray" | "status_tray" => *colour = mix(base, glass, 0.2, 0.90),
+                "accent" => {
+                    // A primary action contrasts with its card as well as its own label.
+                    for i in 0..3 {
+                        let hue = encode(accent[i].clamp(0., 1.));
+                        colour[i] = if dark { 0.91 + 0.09 * hue } else { [0.025, 0.12, 0.34][i] + [0.22, 0.17, 0.30][i] * hue };
+                    }
+                    colour[3] = 1.;
+                }
+                "on_accent" => *colour = if dark { [0.04, 0.06, 0.10, 1.] } else { [1.; 4] },
+                "app_tray" | "status_tray" => *colour = mix(base, glass, 0.2, 0.14),
                 _ => {}
             }
         }
@@ -468,5 +476,31 @@ impl InteractionState {
         self.hovered = false;
         self.pressed = false;
         self.interaction_id = None;
+    }
+}
+
+#[cfg(test)]
+mod aether_contrast {
+    use super::Theme;
+    use xr_component_ipc::contrast::apca;
+
+    fn luminance([r,g,b,_]: [f32;4]) -> f64 {
+        let y = |v| f64::from(v).powf(2.4);
+        0.2126729*y(r) + 0.7151522*y(g) + 0.0721750*y(b)
+    }
+
+    #[test]
+    fn primary_action_retains_contrast_and_trays_remain_translucent() {
+        for dark in [false,true] {
+            for accent in [[0.;4], [1.;4], [0.02,0.27,0.92,1.]] {
+                let t = Theme::from_aether([0.5;4],accent,dark);
+                let button = luminance(t.colour("button.primary"));
+                assert!(apca(luminance(t.colour("on_accent")),button).abs() >= 75.);
+                assert!(apca(button,luminance(t.colour("protected_glass"))).abs() >= 75.);
+                for key in ["app_tray","status_tray"] {
+                    assert!((0.01..=0.16).contains(&t.colour(key)[3]));
+                }
+            }
+        }
     }
 }
