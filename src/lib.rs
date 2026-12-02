@@ -25,6 +25,8 @@ pub struct TextStyle {
     pub weight: u16,
     #[serde(default)]
     pub tabular_numbers: bool,
+    #[serde(default)]
+    pub centered: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -536,7 +538,7 @@ mod aether_contrast {
                     "dock.pill",
                     "dock.pill-on",
                     "dock.volume-track",
-                    "dock.pill-hover",
+                    "cover.surface",
                     "button.primary",
                 ] {
                     let ink = theme.colour(if style == "button.primary" {
