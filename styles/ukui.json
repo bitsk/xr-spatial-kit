@@ -10,6 +10,10 @@
   "corner_radius": 20,
   "border_width": 1,
   "colours": {
+    "agent_panel": [0.956, 0.968, 0.985, 1.0],
+    "agent_primary": [0.862, 0.925, 0.986, 1.0],
+    "agent_danger": [0.986, 0.923, 0.923, 1.0],
+    "agent_ghost": [0.9, 0.95, 1.0, 0.10],
     "glass": [
       0.9098039215686274,
       0.9411764705882353,
@@ -138,6 +142,14 @@
     "dock.active": "accent",
     "dock.system": "card",
     "dock.workspace": "card",
+    "agent.panel": "agent_panel",
+    "agent.primary": "agent_primary",
+    "agent.secondary": "agent_panel",
+    "agent.danger": "agent_danger",
+    "agent.slider": "agent_panel",
+    "agent.text": "foreground",
+    "agent.cover": "transparent",
+    "agent.ghost": "agent_ghost",
     "panel.background": "glass",
     "panel.card": "card",
     "text.primary": "foreground",
@@ -171,6 +183,11 @@
     "dock": 36
   },
   "typography": {
+    "agent.text": {
+      "size": 22,
+      "weight": 500,
+      "tabular_numbers": true
+    },
     "body": {
       "size": 22,
       "weight": 500,
