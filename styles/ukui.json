@@ -186,6 +186,7 @@
     "button.hover": "hover",
     "button.danger": "danger",
     "keyboard.key": "key",
+    "keyboard.active": "accent",
     "slider.primary": "accent",
     "rim.panel": "border",
     "rim.button": "button_border",

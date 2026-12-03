@@ -67,7 +67,8 @@ impl Theme {
             match name.as_str() {
                 "glass" | "dock_glass" => *colour = mix(base, glass, 0.12, 0.94),
                 "protected_glass" => *colour = mix(base, glass, 0.08, 0.98),
-                "card" | "key" | "agent_panel" | "agent_danger" => *colour = mix(base, glass, 0.15, 1.),
+                "key" => *colour = if dark { mix([0.18, 0.21, 0.26], glass, 0.08, 1.) } else { mix([1.; 3], glass, 0.025, 1.) },
+                "card" | "agent_panel" | "agent_danger" => *colour = mix(base, glass, 0.15, 1.),
                 "agent_primary" => *colour = mix(base, accent, 0.18, 1.),
                 "pressed" => {
                     let tint = if dark { [0.12, 0.20, 0.28] } else { [0.84, 0.91, 0.99] };
@@ -532,6 +533,8 @@ mod aether_contrast {
                     "panel.glass",
                     "dock.island",
                     "tile.surface",
+                    "keyboard.key",
+                    "keyboard.active",
                     "tile.hover",
                     "tile.active",
                     "cover.selected",
@@ -541,7 +544,7 @@ mod aether_contrast {
                     "cover.surface",
                     "button.primary",
                 ] {
-                    let ink = theme.colour(if style == "button.primary" {
+                    let ink = theme.colour(if matches!(style, "button.primary" | "keyboard.active") {
                         "on_accent"
                     } else {
                         "foreground"
