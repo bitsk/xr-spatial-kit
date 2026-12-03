@@ -1,3 +1,9 @@
+xr-spatial-kit (0.2.6+xr2+lumen5) unstable; urgency=medium
+
+  * Improve light-theme secondary surfaces and draw the complete notification bell.
+
+ -- bits <bigbits@hackx.cc>  Thu, 03 Dec 2026 20:54:15 +0800
+
 xr-spatial-kit (0.2.6+xr2+lumen4) unstable; urgency=medium
 
   * Define high-contrast keyboard cards and the active modifier style.

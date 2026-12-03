@@ -68,6 +68,7 @@ impl Theme {
                 "glass" | "dock_glass" => *colour = mix(base, glass, 0.12, 0.94),
                 "protected_glass" => *colour = mix(base, glass, 0.08, 0.98),
                 "key" => *colour = if dark { mix([0.18, 0.21, 0.26], glass, 0.08, 1.) } else { mix([1.; 3], glass, 0.025, 1.) },
+                "card" if !dark => *colour = [0.87, 0.89, 0.92, 0.94],
                 "card" | "agent_panel" | "agent_danger" => *colour = mix(base, glass, 0.15, 1.),
                 "agent_primary" => *colour = mix(base, accent, 0.18, 1.),
                 "pressed" => {
@@ -256,6 +257,10 @@ impl Widget {
         w
     }
     /// Select a Shell-owned shared spatial anchor for this independent panel.
+    pub fn with_action(mut self, action: String) -> Self {
+        self.action_id = action;
+        self
+    }
     pub fn with_spatial_policy(mut self, policy: &str) -> Self {
         self.spatial_policy = policy.into();
         self
