@@ -1,3 +1,9 @@
+xr-spatial-kit (0.2.6+xr2+lumen6) unstable; urgency=medium
+
+  * Share Bluetooth device cards, pairing prompts and asynchronous panel updates.
+
+ -- bits <bigbits@hackx.cc>  Thu, 03 Dec 2026 21:14:17 +0800
+
 xr-spatial-kit (0.2.6+xr2+lumen5) unstable; urgency=medium
 
   * Improve light-theme secondary surfaces and draw the complete notification bell.

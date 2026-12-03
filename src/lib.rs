@@ -9,6 +9,7 @@ use std::{collections::BTreeMap, path::Path};
 /// Shared geometry for the information, application and system-status islands.
 /// The Dock and System UI consume this contract without owning each other's state.
 pub mod taskbar;
+pub mod bluetooth;
 pub mod controls;
 
 /// Angular design units: one dmm subtends one millimetre at one metre.
