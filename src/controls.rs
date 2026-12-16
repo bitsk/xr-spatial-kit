@@ -221,11 +221,15 @@ pub fn confirmation(
     );
     let width = (w - GAP) * 0.5;
     for (i, (action, label)) in [cancel, accept].into_iter().enumerate() {
-        let id = action.replace(':', "-");
+        let id = if i == 0 {
+            "confirm-cancel"
+        } else {
+            "confirm-accept"
+        };
         pill(
             scene,
             parent,
-            &id,
+            id,
             [x + i as f32 * (width + GAP), y + h - 64., width, 64.],
             label,
             action,
