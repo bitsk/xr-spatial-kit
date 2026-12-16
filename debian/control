@@ -8,7 +8,7 @@ Rules-Requires-Root: no
 
 Package: librust-xr-spatial-kit-dev
 Architecture: all
-Depends: ${misc:Depends}
+Depends: ${misc:Depends}, librust-xr-component-ipc-dev
 Description: Rust UKUI spatial component models and development sources
  Local widget and interaction models for Shell scene clients.
  This package starts no runtime or services.

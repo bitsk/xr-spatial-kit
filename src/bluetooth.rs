@@ -107,15 +107,57 @@ impl BluetoothPanel {
         let mut changed = false;
         for state in self.updates.try_iter() {
             if visible {
+                let pending = self.state["forget_device"].take();
                 self.state = state;
+                if !pending.is_null()
+                    && self.state["prompt"].is_null()
+                    && self.state["devices"].as_array().is_some_and(|list| {
+                        list.iter()
+                            .any(|d| d["id"] == pending["id"] && d["paired"] == true)
+                    })
+                {
+                    self.state["forget_device"] = pending;
+                }
                 changed = true;
             }
         }
         Ok(changed)
     }
-    pub fn action(&self, action: &str) -> Result<()> {
+    pub fn cancel_prompt(&mut self) -> Result<()> {
+        if let Some(token) = self.state["prompt"]["token"].as_str() {
+            self.action(&format!("reject:{token}"))?;
+        } else if !self.state["forget_device"].is_null() {
+            self.state["forget_device"] = Value::Null;
+        }
+        Ok(())
+    }
+
+    pub fn action(&mut self, action: &str) -> Result<()> {
+        if let Some(id) = action.strip_prefix("forget:") {
+            if !modal(&self.state)
+                && let Some(device) = self.state["devices"]
+                    .as_array()
+                    .and_then(|list| list.iter().find(|d| d["id"] == id && d["paired"] == true))
+            {
+                self.state["forget_device"] = json!({"id":id,"name":device["name"]});
+            }
+            return Ok(());
+        }
+        if action == "cancel" {
+            return self.cancel_prompt();
+        }
+        let request = if action == "confirm" {
+            let Some(id) = self.state["forget_device"]["id"].as_str() else {
+                return Ok(());
+            };
+            let op = format!("forget:{id}");
+            self.state["forget_device"] = Value::Null;
+            op
+        } else {
+            action.to_owned()
+        };
         self.commands
-            .send(Command::Action(action.to_owned()))
+            .send(Command::Action(request))
             .map_err(|_| anyhow!("Bluetooth worker stopped"))
     }
 }
@@ -128,10 +170,27 @@ impl Drop for BluetoothPanel {
     }
 }
 
+pub fn modal(v: &Value) -> bool {
+    v["prompt"]["token"].is_string() || !v["forget_device"].is_null()
+}
+
 pub fn cards(s: &mut Scene, parent: &str, rect: [f32; 4], v: &Value) {
     let [x, y, w, h] = rect;
     let body = "bt-cards";
-    s.push(Widget::card(body, [x, y, w, h], "panel.glass").parent(parent));
+    if !v["forget_device"].is_null() {
+        let name = v["forget_device"]["name"].as_str().unwrap_or("此设备");
+        crate::controls::confirmation(
+            s,
+            parent,
+            [x + 12., y + 50., w - 24., 236.],
+            &format!("忘记“{}”？", name.chars().take(16).collect::<String>()),
+            "重新使用此设备需要再次配对。",
+            ("bt:cancel", "取消"),
+            ("bt:confirm", "忘记设备"),
+        );
+        return;
+    }
+    s.push(Widget::card(body, [x, y, w, h], "tile.surface").parent(parent));
     let button =
         |s: &mut Scene, id: &str, parent: &str, rect, label: &str, op: &str, enabled: bool| {
             s.push(
@@ -165,7 +224,7 @@ pub fn cards(s: &mut Scene, parent: &str, rect: [f32; 4], v: &Value) {
             "开启蓝牙"
         },
         if powered == Some(true) { "off" } else { "on" },
-        powered.is_some() && idle,
+        !modal(v) && powered.is_some() && idle,
     );
     button(
         s,
@@ -178,7 +237,7 @@ pub fn cards(s: &mut Scene, parent: &str, rect: [f32; 4], v: &Value) {
             "扫描附近"
         },
         if scanning { "stop" } else { "scan" },
-        powered == Some(true) && (idle || scanning),
+        !modal(v) && powered == Some(true) && (idle || scanning),
     );
     let prompt = &v["prompt"];
     if !prompt.is_null() {
@@ -310,7 +369,7 @@ pub fn cards(s: &mut Scene, parent: &str, rect: [f32; 4], v: &Value) {
                     s,
                     &format!("{card}-{action}"),
                     &card,
-                    [offset, 48., 86., 50.],
+                    [offset, 48., 86., 52.],
                     title,
                     &format!("{action}:{key}"),
                     idle && powered == Some(true),

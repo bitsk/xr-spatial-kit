@@ -13,3 +13,6 @@ override_dh_auto_test:
 	@echo "Control and rendering acceptance is performed against the real Shell."
 override_dh_auto_clean:
 	CARGO_TARGET_DIR="$(CURDIR)/target" cargo clean
+override_dh_install:
+	dh_install
+	sed -i 's|path = "../xr-protocols/component-ipc"|path = "../xr-component-ipc-1.0.0"|' debian/librust-xr-spatial-kit-dev/usr/share/cargo/registry/xr-spatial-kit-0.2.6/Cargo.toml

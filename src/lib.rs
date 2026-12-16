@@ -164,6 +164,7 @@ pub enum Kind {
 
 #[derive(Clone, Debug)]
 pub struct Widget {
+    pub navigation: Option<xr_component_ipc::PanelRoute>,
     pub id: String,
     pub parent_id: String,
     pub kind: Kind,
@@ -195,6 +196,7 @@ impl Widget {
             id: id.into(),
             parent_id: "root".into(),
             kind,
+            navigation: None,
             rect,
             text: String::new(),
             icon_id: String::new(),
@@ -315,6 +317,11 @@ impl Widget {
         self.enabled = value;
         self
     }
+    pub fn managed(mut self, name: &str, route: xr_component_ipc::PanelRoute) -> Self {
+        self.action_id = format!("{}{name}", xr_component_ipc::PANEL_WINDOW_CONTROLS);
+        self.navigation = Some(route);
+        self
+    }
     pub fn with_icon(mut self, id: &str) -> Self {
         self.icon_id = id.into();
         self
@@ -339,6 +346,9 @@ impl Widget {
         if let Some((generation, surface)) = &self.surface {
             node["window_server_generation"] = generation.clone().into();
             node["surface_id"] = surface.clone().into();
+        }
+        if let Some(route) = &self.navigation {
+            node["navigation"] = json!(route);
         }
         if self.spatial_panel {
             node["spatial_panel"] = true.into();

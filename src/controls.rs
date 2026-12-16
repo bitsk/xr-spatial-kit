@@ -168,3 +168,68 @@ pub fn volume_slider(
         .parent("volume-track"),
     );
 }
+
+/// A page changes the contents of one managed group, never its physical frame.
+pub fn panel(
+    scene: &mut Scene,
+    group: Widget,
+    name: &str,
+    background: &str,
+    route: xr_component_ipc::PanelRoute,
+) {
+    let [w, h] = group.logical_size;
+    let glass = Widget::card(background, [0., 0., w, h], "panel.glass").parent(&group.id);
+    scene.push(group.managed(name, route));
+    scene.push(glass);
+}
+
+pub fn back(scene: &mut Scene, parent: &str, id: &str, action: &str, at: [f32; 2]) {
+    icon_button(
+        scene,
+        parent,
+        id,
+        [at[0], at[1], 64., 64.],
+        "go-previous-symbolic",
+        action,
+        true,
+    );
+}
+
+/// Feedback belongs to the page. It has no hit target or focus of its own.
+pub fn notice(scene: &mut Scene, parent: &str, id: &str, rect: [f32; 4], message: &str) {
+    if !message.is_empty() {
+        scene.push(Widget::text(id, rect, message, "text.secondary").parent(parent));
+    }
+}
+
+/// One exclusive page, with the safe action in the same position on every surface.
+pub fn confirmation(
+    scene: &mut Scene,
+    parent: &str,
+    bounds: [f32; 4],
+    title: &str,
+    body: &str,
+    cancel: (&str, &str),
+    accept: (&str, &str),
+) {
+    let [x, y, w, h] = bounds;
+    scene.push(
+        Widget::text("confirm-title", [x, y, w, 56.], title, "taskbar.heading").parent(parent),
+    );
+    scene.push(
+        Widget::text("confirm-body", [x, y + 66., w, 56.], body, "text.primary").parent(parent),
+    );
+    let width = (w - GAP) * 0.5;
+    for (i, (action, label)) in [cancel, accept].into_iter().enumerate() {
+        let id = action.replace(':', "-");
+        pill(
+            scene,
+            parent,
+            &id,
+            [x + i as f32 * (width + GAP), y + h - 64., width, 64.],
+            label,
+            action,
+            i == 0,
+        );
+    }
+}
