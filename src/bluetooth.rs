@@ -394,7 +394,7 @@ pub fn cards(s: &mut Scene, parent: &str, rect: [f32; 4], v: &Value) {
     } else if total == 0 {
         "暂无设备，可扫描附近设备".into()
     } else {
-        format!("{} 个设备 · {}/{}", total, page + 1, total.div_ceil(2))
+        format!("共 {total} 个设备")
     };
     text(
         s,
@@ -405,23 +405,14 @@ pub fn cards(s: &mut Scene, parent: &str, rect: [f32; 4], v: &Value) {
         "text.secondary",
     );
     if total > 2 {
-        button(
+        crate::page::pager(
             s,
-            "bt-prev",
             body,
-            [w - 304., h - 62., 140., 52.],
-            "上一页",
-            "prev",
-            page > 0,
-        );
-        button(
-            s,
-            "bt-next",
-            body,
-            [w - 152., h - 62., 140., 52.],
-            "下一页",
-            "next",
+            [w - 298., h - 66., 282., 56.],
+            page as usize,
             (page + 1) * 2 < total,
+            idle,
+            ["bt:prev", "bt:next"],
         );
     }
 }

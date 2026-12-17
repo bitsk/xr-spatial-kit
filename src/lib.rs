@@ -11,6 +11,7 @@ use std::{collections::BTreeMap, path::Path};
 pub mod taskbar;
 pub mod bluetooth;
 pub mod controls;
+pub mod page;
 
 /// Angular design units: one dmm subtends one millimetre at one metre.
 pub fn dmm_to_m(dmm: f32, distance_m: f32) -> f32 {
